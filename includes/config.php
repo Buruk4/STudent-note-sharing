@@ -4,16 +4,23 @@
  */
 
 // ── Database ────────────────────────────────────────────────
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'student_notes');
-define('DB_USER', 'root');
-define('DB_PASS', 'root');
+// Railway injects MYSQLHOST, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD, MYSQLPORT
+// Fall back to local defaults for development (WAMP / XAMPP)
+define('DB_HOST',    getenv('MYSQLHOST')     ?: 'localhost');
+define('DB_NAME',    getenv('MYSQLDATABASE') ?: 'student_notes');
+define('DB_USER',    getenv('MYSQLUSER')     ?: 'root');
+define('DB_PASS',    getenv('MYSQLPASSWORD') ?: 'root');
+define('DB_PORT',    getenv('MYSQLPORT')     ?: '3306');
 define('DB_CHARSET', 'utf8mb4');
 
-// Dynamically set BASE_URL so it works in both WAMP and `php -S`
-$isBuiltIn = php_sapi_name() === 'cli-server';
-define('BASE_URL', $isBuiltIn ? '' : '/Student-note-sharing');
-define('ROOT_PATH', dirname(__DIR__));
+// ── Base URL ────────────────────────────────────────────────
+// On Railway / Docker the app sits at the web root ("/")
+// Locally via WAMP it sits under a subdirectory
+$isProduction = getenv('RAILWAY_ENVIRONMENT') || getenv('PORT');
+$isBuiltIn    = php_sapi_name() === 'cli-server';
+define('BASE_URL', ($isProduction || $isBuiltIn) ? '' : '/Student-note-sharing');
+
+define('ROOT_PATH',  dirname(__DIR__));
 define('UPLOAD_DIR', ROOT_PATH . '/assets/uploads/notes/');
 define('UPLOAD_URL', BASE_URL . '/assets/uploads/notes/');
 
